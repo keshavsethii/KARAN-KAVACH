@@ -94,7 +94,7 @@ You should see:
 ```
 ╔═══════════════════════════════════════════════════════════════╗
 ║                                                               ║
-║   KARAN-KAVACH                                               ║
+║   KARAN-KAVACH                                                ║
 ║   Hardware-Level Memory Exploitation Monitor                  ║
 ║                                                               ║
 ╚═══════════════════════════════════════════════════════════════╝
@@ -188,30 +188,30 @@ The dashboard is divided into several sections:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                        KARAN-KAVACH                              │
+│                        KARAN-KAVACH                             │
 ├─────────────────────────────────────────────────────────────────┤
-│                                                                  │
-│   ┌─────────────────┐         ┌─────────────────────────────┐  │
-│   │   React Frontend │ ◄─────► │    Flask Backend (API)     │  │
-│   │   (Port 5173)    │  REST   │    (Port 5001)             │  │
-│   └─────────────────┘         └─────────────────────────────┘  │
-│                                          │                       │
-│                                          ▼                       │
-│                               ┌─────────────────────────────┐  │
-│                               │   KaranKavach Engine        │  │
-│                               │   - Process Scanner         │  │
-│                               │   - Memory Monitor          │  │
-│                               │   - LBR Reader (Intel)      │  │
-│                               │   - Threat Analyzer         │  │
-│                               └─────────────────────────────┘  │
-│                                          │                       │
-│                                          ▼                       │
-│                               ┌─────────────────────────────┐  │
-│                               │   Operating System APIs     │  │
-│                               │   - psutil (cross-platform) │  │
-│                               │   - MSR (Intel LBR)         │  │
-│                               └─────────────────────────────┘  │
-│                                                                  │
+│                                                                 │
+│   ┌─────────────────┐         ┌─────────────────────────────┐   │
+│   │   React Frontend │ ◄─────► │    Flask Backend (API)     │   │
+│   │   (Port 5173)    │  REST   │    (Port 5001)             │   │
+│   └─────────────────┘         └─────────────────────────────┘   │
+│                                          │                      │
+│                                          ▼                      │
+│                               ┌─────────────────────────────┐   │
+│                               │   KaranKavach Engine        │   │
+│                               │   - Process Scanner         │   │
+│                               │   - Memory Monitor          │   │
+│                               │   - LBR Reader (Intel)      │   │
+│                               │   - Threat Analyzer         │   │
+│                               └─────────────────────────────┘   │
+│                                          │                      │
+│                                          ▼                      │
+│                               ┌─────────────────────────────┐   │
+│                               │   Operating System APIs     │   │
+│                               │   - psutil (cross-platform) │   │
+│                               │   - MSR (Intel LBR)         │   │
+│                               └─────────────────────────────┘   │
+│                                                                 │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -280,7 +280,6 @@ This project is developed for educational and research purposes.
 ## 🔗 Related Documentation
 
 - [How It Works](./HOW_IT_WORKS.md) - Detailed technical documentation
-- [Presentation](./PRESENTATION.md) - Hackathon presentation slides
 
 ---
 
