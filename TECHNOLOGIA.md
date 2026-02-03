@@ -104,7 +104,7 @@ This document is organized to allow **two reading modes**:
 
 ### 1.1 What is KARAN-KAVACH?
 
-**KARAN-KAVACH** (कारण-कवच, meaning "Causal Shield" in Sanskrit) is a next-generation, hardware-level memory exploitation monitoring system designed to detect and prevent sophisticated cyber attacks that traditional antivirus solutions miss.
+**KARAN-KAVACH** inspired from mighty Karn is a next-generation, hardware-level memory exploitation monitoring system designed to detect and prevent sophisticated cyber attacks that traditional antivirus solutions miss.
 
 #### Key Facts at a Glance
 
