@@ -1,4 +1,6 @@
-# 🛡️ KARAN-KAVACH
+# KARAN-KAVACH
+
+<img width="1024" height="1024" alt="image" src="https://github.com/user-attachments/assets/fb5fb8fd-ff10-4561-9d2c-702953e236cd" />
 
 ## Hardware-Level Memory Exploitation Monitor
 
