@@ -233,16 +233,33 @@ class KaranKavach:
                             break
                     
                     # Check command line for suspicious patterns
+                    # NOTE: Be careful to avoid false positives with legitimate processes
                     cmdline = pinfo.get('cmdline', [])
                     if cmdline:
                         cmdline_str = ' '.join(cmdline).lower()
-                        suspicious_cmds = ['reverse', 'shell', 'exploit', 'payload', 
-                                          'meterpreter', 'bind', 'connect back']
-                        for sus_cmd in suspicious_cmds:
-                            if sus_cmd in cmdline_str:
-                                status = 'THREAT'
-                                threat_reasons.append(f"Suspicious command: {sus_cmd}")
-                                break
+                        
+                        # Skip detection for known legitimate processes that contain "shell"
+                        # These are normal system processes, not actual threats
+                        legitimate_shell_processes = [
+                            'gnome-shell', 'bash', 'zsh', 'fish', 'sh', 'dash', 'ksh', 'csh', 'tcsh',
+                            'gdm-wayland-session', 'gdm-x-session', 'gnome-shell-calendar-server',
+                            'gjs', 'dbus-daemon', 'systemd', 'xfce4-panel', 'plasmashell',
+                            'gnome-session', 'mate-panel', 'cinnamon', 'budgie-panel',
+                            'code', 'node', 'npm', 'electron'  # VS Code and related
+                        ]
+                        
+                        is_legitimate = any(legit in name_lower for legit in legitimate_shell_processes)
+                        
+                        if not is_legitimate:
+                            # Only check suspicious commands for non-legitimate processes
+                            suspicious_cmds = ['reverse_shell', 'revshell', 'bind_shell', 
+                                              'exploit', 'payload', 'meterpreter', 'connect back',
+                                              'nc -e', 'ncat -e', 'bash -i']
+                            for sus_cmd in suspicious_cmds:
+                                if sus_cmd in cmdline_str:
+                                    status = 'THREAT'
+                                    threat_reasons.append(f"Suspicious command: {sus_cmd}")
+                                    break
                     
                     # Check for suspicious network connections
                     try:

@@ -35,6 +35,8 @@ import {
   Server,
   Globe,
   Skull,
+  StopCircle,
+  Trash2,
 } from 'lucide-react';
 
 // API Configuration
@@ -245,7 +247,7 @@ int init_module(void) {
 };
 
 // Sidebar Component
-const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSearchPid, pidSearchResult, activeView, setActiveView, onOpenLBRAnalytics, onOpenSettings }) => {
+const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSearchPid, pidSearchResult, activeView, setActiveView, onOpenLBRAnalytics, onOpenSettings, onScrollToReports, onKillProcess, killPid, setKillPid, killResult }) => {
   const navItems = [
     { icon: Home, label: 'Dashboard', view: 'dashboard' },
     { icon: Shield, label: 'Threat Monitor', view: 'dashboard' },
@@ -259,6 +261,9 @@ const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSea
       onOpenLBRAnalytics();
     } else if (item.view === 'settings') {
       onOpenSettings();
+    } else if (item.view === 'reports') {
+      setActiveView('dashboard');
+      onScrollToReports();
     } else {
       setActiveView(item.view);
     }
@@ -346,6 +351,42 @@ const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSea
           )}
         </div>
 
+        {/* Stop PID Input */}
+        <div className="mx-2 mb-2">
+          <div className="flex items-center gap-2">
+            <div className="flex-1 flex items-center bg-[#1a1c20] rounded-lg px-3 py-2 shadow-[inset_4px_4px_8px_#111215,inset_-4px_-4px_8px_#2d3138]">
+              <StopCircle size={14} className="text-[#f53d7a] mr-2" />
+              <input
+                type="text"
+                placeholder="Enter PID to stop..."
+                value={killPid}
+                onChange={(e) => setKillPid(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && onKillProcess(parseInt(killPid))}
+                className="bg-transparent text-white text-xs placeholder-gray-500 outline-none flex-1 w-full"
+              />
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => onKillProcess(parseInt(killPid))}
+              disabled={!killPid}
+              className="p-2 rounded-lg bg-[#f53d7a]/20 text-[#f53d7a] hover:bg-[#f53d7a]/30 disabled:opacity-50 disabled:cursor-not-allowed"
+              title="Stop Process"
+            >
+              <Trash2 size={14} />
+            </motion.button>
+          </div>
+          {killResult && (
+            <motion.p
+              initial={{ opacity: 0, y: -5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`text-xs mt-2 px-2 ${killResult.success ? 'text-green-400' : 'text-[#f53d7a]'}`}
+            >
+              {killResult.message}
+            </motion.p>
+          )}
+        </div>
+
         {/* Process List */}
         <div className="flex-1 mx-2 bg-[#1a1c20] rounded-xl shadow-[inset_4px_4px_8px_#111215,inset_-4px_-4px_8px_#2d3138] overflow-hidden">
           <div className="h-full max-h-[200px] overflow-y-auto p-2 space-y-1">
@@ -357,7 +398,7 @@ const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSea
                   initial="hidden"
                   animate="visible"
                   transition={{ delay: index * 0.02 }}
-                  className={`flex items-center justify-between px-2 py-1.5 rounded-lg text-xs ${
+                  className={`flex items-center justify-between px-2 py-1.5 rounded-lg text-xs group hover:bg-white/5 ${
                     proc.highlighted ? 'bg-[#4ceccb]/20 ring-1 ring-[#4ceccb]' : ''
                   }`}
                 >
@@ -365,15 +406,29 @@ const Sidebar = ({ processes, onScan, isScanning, onPidSearch, searchPid, setSea
                     <span className="text-gray-500 font-mono w-10">{proc.pid}</span>
                     <span className="text-white truncate">{proc.name}</span>
                   </div>
-                  <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
-                    proc.status === 'THREAT' 
-                      ? 'bg-[#f53d7a]/20 text-[#f53d7a]' 
-                      : proc.status === 'SAFE'
-                      ? 'bg-green-500/20 text-green-400'
-                      : 'bg-yellow-500/20 text-yellow-400'
-                  }`}>
-                    {proc.status}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded ${
+                      proc.status === 'THREAT' 
+                        ? 'bg-[#f53d7a]/20 text-[#f53d7a]' 
+                        : proc.status === 'SAFE'
+                        ? 'bg-green-500/20 text-green-400'
+                        : 'bg-yellow-500/20 text-yellow-400'
+                    }`}>
+                      {proc.status}
+                    </span>
+                    <motion.button
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onKillProcess(proc.pid, proc.name);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 p-1 rounded bg-[#f53d7a]/20 text-[#f53d7a] hover:bg-[#f53d7a]/40 transition-opacity"
+                      title={`Stop process ${proc.pid}`}
+                    >
+                      <X size={12} />
+                    </motion.button>
+                  </div>
                 </motion.div>
               ))}
             </AnimatePresence>
@@ -1847,8 +1902,11 @@ const Dashboard = () => {
     darkMode: true,
     autoKill: false,
   });
+  const [killPid, setKillPid] = useState('');
+  const [killResult, setKillResult] = useState(null);
   
   const pollingRef = useRef(null);
+  const reportsSectionRef = useRef(null);
 
   // Settings change handler
   const handleSettingsChange = useCallback((key, value) => {
@@ -2253,6 +2311,48 @@ const Dashboard = () => {
     }
   }, [addLog]);
 
+  // Handle killing a single process by PID
+  const handleKillProcess = useCallback(async (pid, processName = '') => {
+    if (!pid || isNaN(pid)) {
+      setKillResult({ success: false, message: 'Invalid PID format' });
+      setTimeout(() => setKillResult(null), 3000);
+      return;
+    }
+    
+    addLog(`Attempting to stop process ${pid}${processName ? ` (${processName})` : ''}...`, 'warning');
+    
+    try {
+      const result = await api.post(`/kill/${pid}`);
+      
+      if (result && result.success) {
+        addLog(`Process ${pid} stopped successfully`, 'success');
+        setKillResult({ success: true, message: `✅ Process ${pid} stopped` });
+        setKillPid('');
+        
+        // Refresh processes list
+        const data = await api.get('/processes');
+        if (data && data.processes) {
+          setProcesses(data.processes);
+        }
+        
+        // Also update simulated threats if it was one
+        setSimulatedThreats(prev => prev.filter(t => t.pid !== pid));
+        
+        setAlert({ type: 'success', message: `Process ${pid} terminated` });
+        setTimeout(() => setAlert(null), 3000);
+      } else {
+        const errorMsg = result?.error || 'Failed to stop process';
+        addLog(`Failed to stop process ${pid}: ${errorMsg}`, 'error');
+        setKillResult({ success: false, message: `❌ ${errorMsg}` });
+      }
+    } catch (error) {
+      addLog(`Error stopping process ${pid}: ${error.message}`, 'error');
+      setKillResult({ success: false, message: `❌ Error: ${error.message}` });
+    }
+    
+    setTimeout(() => setKillResult(null), 3000);
+  }, [addLog]);
+
   const handleShutdown = useCallback(async () => {
     // Confirm with user
     if (!window.confirm('⚠️ Are you sure you want to SHUTDOWN this PC? All unsaved work will be lost!')) {
@@ -2362,7 +2462,7 @@ const Dashboard = () => {
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-[1400px] h-[850px] bg-[#1a1c20] rounded-[40px] overflow-hidden flex flex-col"
+        className="w-full max-w-[1400px] min-h-[850px] max-h-[95vh] bg-[#1a1c20] rounded-[40px] overflow-hidden flex flex-col"
         style={{
           boxShadow: '20px 20px 60px #111215, -10px -10px 30px #232529',
         }}
@@ -2381,6 +2481,13 @@ const Dashboard = () => {
             setActiveView={setActiveView}
             onOpenLBRAnalytics={() => setShowLBRAnalytics(true)}
             onOpenSettings={() => setShowSettings(true)}
+            onScrollToReports={() => {
+              reportsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }}
+            onKillProcess={handleKillProcess}
+            killPid={killPid}
+            setKillPid={setKillPid}
+            killResult={killResult}
           />
 
           {/* Main Content */}
@@ -2555,7 +2662,7 @@ const Dashboard = () => {
             </motion.div>
             
             {/* Reports Section */}
-            <motion.div variants={containerVariants} className="mt-4">
+            <motion.div variants={containerVariants} className="mt-4 mb-8" ref={reportsSectionRef}>
               <ReportsSection 
                 cpuUsage={cpuUsage}
                 memoryUsage={memoryUsage}
@@ -2567,6 +2674,16 @@ const Dashboard = () => {
                 simulatedThreats={simulatedThreats}
               />
             </motion.div>
+            
+            {/* Footer - Inside scrollable area */}
+            <div className="py-4 text-center border-t border-white/5 mt-auto">
+              <p className="text-gray-600 text-xs">
+                KARAN-KAVACH • Hardware-Level Memory Exploitation Monitor
+              </p>
+              <p className="text-gray-700 text-[10px] mt-1">
+                Developed by VISHAL, KESHAV, SANKALP
+              </p>
+            </div>
           </motion.div>
 
           {/* Right Panel */}
@@ -2580,13 +2697,6 @@ const Dashboard = () => {
             metrics={securityMetrics}
             lbrData={lbrData}
           />
-        </div>
-
-        {/* Footer */}
-        <div className="py-3 text-center border-t border-white/5">
-          <p className="text-gray-600 text-xs">
-            KARAN-KAVACH • Hardware-Level Memory Exploitation Monitor
-          </p>
         </div>
       </motion.div>
 
