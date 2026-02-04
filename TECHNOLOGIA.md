@@ -4,7 +4,7 @@
 
 > **Document Version:** 2.0  
 > **Last Updated:** February 2026  
-> **Authors:** VISHAL YADAV 
+> **Authors:** VISHAL YADAV      ,
 > **Total Sections:** 30  
 > **Estimated Reading Time:** 4-5 hours (theory only) | 8-10 hours (with code)
 
@@ -32,7 +32,7 @@ This document is organized to allow **two reading modes**:
 
 ---
 
-<details>
+
 <summary>📊 Click to view ASCII Art Banner</summary>
 
 ```
@@ -52,7 +52,6 @@ This document is organized to allow **two reading modes**:
 ╚═══════════════════════════════════════════════════════════════════════════════════════════╝
 ```
 
-</details>
 
 ---
 
